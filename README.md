@@ -19,6 +19,9 @@ Use **Settings → Backup & Restore** (or the backup badge in the header) to dow
   - **Bulk JSON Import / Export** (file upload or pasted textarea, upsert by `key` or replace topic/all, dry-run diff preview, cycle & parent validation) — supports both questions and topics metadata
 - **Interviews (`/#/`) & Live Interview Runner (`/#/interviews/:id`)**
   - Not every question needs to be asked — score only what you ask on a **1–5** scale
+  - **Suggested next questions**: up to three unasked questions in the current topic, chosen by client-side rules from the candidate’s scores, with a short reason for each and a cue to switch topics
+  - **Show: All | Answered | Unanswered** filter (parents stay visible when a follow-up matches)
+  - On wide screens, the interview header and suggestions sit in a side column that scrolls separately from the questions
   - Dynamic follow-up unlocking (`≥ 3`); lowering a parent score **< 3** hides and excludes its descendants from the report while **preserving saved responses** (with a clear warning)
   - Optional **candidate note** per asked question (collapsed by default)
   - **Interviewee Notes** panel (*Attitude, Communication & General Notes* + *Questions They Asked*)
@@ -122,4 +125,4 @@ This project is pre-configured for GitHub Pages (`HashRouter`, Vite `base: './'`
 - **React Router** (`HashRouter`)
 - **Lucide Icons**
 
-See [PLAN.md](PLAN.md) for the full architecture, progress tracker, and Future Roadmap (adaptive next-question suggestions, AI summary prompt generator, role templates, candidate comparison, public community question packs, etc.).
+See [PLAN.md](PLAN.md) for the full architecture, progress tracker, and Future Roadmap (AI summary prompt generator, role templates, candidate comparison, public community question packs, etc.).

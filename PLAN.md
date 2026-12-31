@@ -5,7 +5,7 @@
 ## Current Status
 
 - **Phase**: v1 Complete — all 7 steps verified, `README.md` added
-- **Last completed**: Step 7 — Full typecheck, production build, `dist/` GitHub Pages check, domain tests, and `README.md`
+- **Last completed**: Post-v1 updates (see [Post-v1 Changes](#8-post-v1-changes))
 - **Next up**: Ready to use / push to GitHub Pages (or pick items from Future Roadmap)
 
 ---
@@ -149,7 +149,7 @@ One record per asked/scored question in an interview (unasked questions have no 
      - Dry-run preview table & diff summary (Add / Update / Unchanged / Delete / Errors) before applying
 3. **Live Interview Runner (`/#/interviews/:id`)**
    - Header with candidate metadata, status toggle, **verdict selector**, **live interview timer** (start/pause/reset + optional target duration), live asked/correct counters, **1–5 rubric legend popover**, and topic switcher
-   - Filter by topic/level + toggle to show/hide unasked questions
+   - Filter by topic/level + **Show: All | Answered | Unanswered**
    - Expandable **Interviewee Notes** panel (Attitude/Communication/General + Questions They Asked)
    - Question cards with prompt, level badge, collapsible expected-answer `notes`, **1–5** score buttons + clear ("mark unasked"), and optional collapsed candidate note
    - **Keyboard shortcuts**: `J`/`K` or `↑`/`↓` to navigate visible questions, `1`–`5` to score, `0`/`Backspace` to clear (disabled while typing inside text fields)
@@ -201,23 +201,7 @@ Accepts either a top-level array `[...]` or `{ "questions": [...] }`. Missing to
 
 ## 6. Future Roadmap
 
-### Adaptive Next-Question Suggestions *(design only — not in v1)*
-Goal: suggest the top 1–3 most appropriate unasked questions in the current topic based on how the candidate is performing so far, using deterministic client-side rules (no AI or backend needed):
-
-1. **Eligible pool**: Unasked questions in the current topic whose ancestors are all unlocked (scored `>= 3`, or root question).
-2. **Ability band estimation**: Weighted average of active scores in the topic (optionally weighting recent `answeredAt` responses and higher `level` questions slightly more):
-   - `< 2.5` → drop one level / confirm `Basic` fundamentals
-   - `2.5` to `< 4.0` → stay at current level or step up gently (`Basic → Intermediate`)
-   - `>= 4.0` → step up (`Intermediate → Advanced`) and favor deep-dive follow-ups
-3. **Ranking signals** (with short "Why suggested" labels):
-   - **Flow boost**: Unlocked direct sub-questions of a just-answered `>= 3` question
-   - **Level match**: Closest `level` to the estimated target level
-   - **Optional diversity boost**: Slightly favor untouched branches when several questions in one branch were already asked
-   - **Exhaustion cue**: Prompt switching to an untested topic when capped out or struggling consistently
-4. **Possible future schema additions**: sub-skill tags, estimated duration per question.
-5. **v1 hooks kept ready**: `responses.answeredAt` / `responses.updatedAt` timestamps and pure, modular tree-eligibility helpers so `suggestNextQuestions()` can be added later without refactoring.
-
-### Other Planned Future Features
+### Planned Future Features
 - **Role / Interview Templates**: Save presets (e.g., *Junior Frontend*, *Senior Backend*) selecting relevant topics and optional target levels so new interviews stay focused.
 - **Side-by-Side Candidate Comparison**: Select 2–4 interviews and compare per-topic `% correct`, average score, and verdict in a compact matrix.
 - **AI Recruiter-Summary Prompt Generator**: Add a *"Copy AI Summary Prompt"* button (with word/token estimate) alongside Copy Markdown in the report, packaging active scores, notes, and verdict into a ready-to-paste prompt for any LLM (inspired by `bunlongheng/score-card`).
@@ -261,3 +245,19 @@ Goal: suggest the top 1–3 most appropriate unasked questions in the current to
   - Verified report threshold changes, Markdown output, dark mode config, and print CSS
   - Verified relative `./assets/...` paths, `dist/.nojekyll`, `HashRouter`, and `.github/workflows/deploy.yml` for GitHub Pages
   - Added `README.md`
+
+---
+
+## 8. Post-v1 Changes
+
+- [x] **Dark mode fix**: search boxes and live interview note fields no longer turn white when focused
+- [x] **Adaptive next-question suggestions** (first Future Roadmap item), in `src/utils/suggestions.ts` and `SuggestionsPanel.tsx`:
+  - Pool: unasked, unlocked questions in the current topic
+  - Ability: weighted average of active scores (recency 1–1.5×; Basic 1, Intermediate 1.15, Advanced 1.3)
+  - Target level: starts at Basic; below 2.5 steps down, 4 or above steps up, otherwise stays (Basic steps up at 3)
+  - Ranking: level match, follow-ups (strongest after the last answer), small boost for untouched branches
+  - Switch-topic cue: no questions left, or average below 2 after at least three answers
+  - Not built: sub-skill tags and estimated question duration
+- [x] **Side column layout** on wide screens: interview header and suggestions scroll separately from the question list
+- [x] **Show: All / Answered / Unanswered** filter, replacing the “Show unasked” checkbox
+- [ ] Browser check of the changes above (so far verified by production build, plus a scripted check of suggestion ranking)

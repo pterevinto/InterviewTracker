@@ -38,3 +38,5 @@ coverage/
 backup*.json
 interview-export*.json
 *.backup.json
+
+*.patch

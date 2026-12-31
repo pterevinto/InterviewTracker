@@ -62,7 +62,7 @@ export function LiveInterviewPage() {
 
   const [selectedTopicId, setSelectedTopicId] = useState<string>('');
   const [levelFilter, setLevelFilter] = useState<'All' | QuestionLevel>('All');
-  const [showUnasked, setShowUnasked] = useState(true);
+  const [show, setShow] = useState<'All' | 'Answered' | 'Unanswered'>('All');
 
   const [notesPanelOpen, setNotesPanelOpen] = useState(false);
   const [rubricOpen, setRubricOpen] = useState(false);
@@ -237,7 +237,7 @@ export function LiveInterviewPage() {
       SUB_QUESTION_UNLOCK_SCORE,
     );
 
-    if (levelFilter === 'All' && showUnasked) return unlockedTree;
+    if (levelFilter === 'All' && show === 'All') return unlockedTree;
 
     function applyFilters(nodes: readonly QuestionTreeNode[]): QuestionTreeNode[] {
       const result: QuestionTreeNode[] = [];
@@ -246,7 +246,7 @@ export function LiveInterviewPage() {
         const matchesLevel =
           levelFilter === 'All' || node.question.level === levelFilter;
         const isAsked = evaluated.responseByQuestionId.has(node.question.id);
-        const matchesAsked = showUnasked || isAsked;
+        const matchesAsked = show === 'All' || isAsked === (show === 'Answered');
 
         if ((matchesLevel && matchesAsked) || filteredChildren.length > 0) {
           result.push({ ...node, children: filteredChildren });
@@ -261,7 +261,7 @@ export function LiveInterviewPage() {
     selectedTopicId,
     evaluated.responseByQuestionId,
     levelFilter,
-    showUnasked,
+    show,
   ]);
 
   const flatVisibleQuestions = useMemo(
@@ -288,7 +288,7 @@ export function LiveInterviewPage() {
   // Reveal a suggested question, clearing any filter that would hide it
   function handlePickSuggestion(questionId: string) {
     setLevelFilter('All');
-    setShowUnasked(true);
+    setShow('All');
     setFocusedQuestionId(questionId);
     window.requestAnimationFrame(() => {
       cardRefs.current
@@ -739,7 +739,9 @@ export function LiveInterviewPage() {
       : 0;
 
   return (
-    <div className="space-y-4">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
+      {/* Side column: stays on screen and scrolls separately from the questions */}
+      <aside className="min-w-0 space-y-4 lg:sticky lg:top-18 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:p-1">
       {/* Top workspace bar */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -922,7 +924,7 @@ export function LiveInterviewPage() {
 
         {/* Rubric legend panel */}
         {rubricOpen && (
-          <div className="mt-3 grid gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs sm:grid-cols-5 dark:border-slate-800 dark:bg-slate-950/70">
+          <div className="mt-3 grid gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs sm:grid-cols-5 lg:grid-cols-1 dark:border-slate-800 dark:bg-slate-950/70">
             {SCORES.map((s) => (
               <div key={s} className="flex items-start gap-2">
                 <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-slate-200 font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
@@ -984,7 +986,7 @@ export function LiveInterviewPage() {
 
         {/* Collapsible Interviewee Notes */}
         {notesPanelOpen && (
-          <div className="mt-3 grid gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 dark:border-slate-800">
+          <div className="mt-3 grid gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-1 dark:border-slate-800">
             <div>
               <div className="mb-1 flex items-center justify-between">
                 <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
@@ -1029,6 +1031,17 @@ export function LiveInterviewPage() {
         )}
       </div>
 
+      {topics.length > 0 && (
+      <SuggestionsPanel
+        result={suggestionResult}
+        nextTopic={nextUntestedTopic}
+        onPick={handlePickSuggestion}
+        onSwitchTopic={setSelectedTopicId}
+      />
+      )}
+      </aside>
+
+      <div className="min-w-0 space-y-4">
       {/* Empty question bank prompt */}
       {topics.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
@@ -1094,29 +1107,35 @@ export function LiveInterviewPage() {
                 ))}
               </select>
 
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
-                <input
-                  type="checkbox"
-                  checked={showUnasked}
-                  onChange={(e) => setShowUnasked(e.target.checked)}
-                  className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                />
-                Show unasked
-              </label>
+              <div
+                role="group"
+                aria-label="Show questions"
+                className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-white p-0.5 text-xs font-medium dark:border-slate-700 dark:bg-slate-900"
+              >
+                <span className="px-2 text-slate-500 dark:text-slate-400">Show:</span>
+                {(['All', 'Answered', 'Unanswered'] as const).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={show === option}
+                    onClick={() => setShow(option)}
+                    className={`rounded-md px-2 py-1 ${
+                      show === option
+                        ? 'bg-indigo-600 text-white dark:bg-indigo-500'
+                        : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-
-          <SuggestionsPanel
-            result={suggestionResult}
-            nextTopic={nextUntestedTopic}
-            onPick={handlePickSuggestion}
-            onSwitchTopic={setSelectedTopicId}
-          />
 
           {/* Question tree */}
           {visibleTopicTree.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
-              {!showUnasked || levelFilter !== 'All'
+              {show !== 'All' || levelFilter !== 'All'
                 ? 'No questions match your current filter in this topic.'
                 : 'No questions in this topic yet.'}
             </div>
@@ -1125,6 +1144,8 @@ export function LiveInterviewPage() {
           )}
         </>
       )}
+
+      </div>
 
       <InterviewFormModal
         open={editModalOpen}
