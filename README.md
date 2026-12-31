@@ -35,6 +35,7 @@ Use **Settings → Backup & Restore** (or the backup badge in the header) to dow
   - Per-topic summary of active **correct / asked** (`%`), average score, level breakdown, and 1–5 score distribution
   - Uses the configurable **correct threshold** from Settings (default `≥ 3`)
   - Toggles for interviewee notes, expected-answer notes, and rubric legend
+  - **Copy AI Summary Prompt** (with word and estimated token count) to paste into any LLM. The app sends nothing itself; the prompt includes candidate details and notes, so check before sharing
   - **Preview / Copy Markdown** and **Print / Save PDF** (`@media print` always renders light mode)
 - **Settings & Backup (`/#/settings`)**
   - **Role templates** (e.g. *Junior Frontend*): pick topics and an optional starting level per topic, then choose the template when creating an interview. The live interview shows those topics (others can be revealed), and suggestions start at the chosen level. Templates are included in backups
@@ -128,4 +129,4 @@ This project is pre-configured for GitHub Pages (`HashRouter`, Vite `base: './'`
 - **React Router** (`HashRouter`)
 - **Lucide Icons**
 
-See [PLAN.md](PLAN.md) for the full architecture, progress tracker, and Future Roadmap (AI summary prompt generator, public community question packs, etc.).
+See [PLAN.md](PLAN.md) for the full architecture, progress tracker, and Future Roadmap (public community question packs, etc.).

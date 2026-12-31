@@ -209,7 +209,6 @@ Accepts either a top-level array `[...]` or `{ "questions": [...] }`. Missing to
 ## 6. Future Roadmap
 
 ### Planned Future Features
-- **AI Recruiter-Summary Prompt Generator**: Add a *"Copy AI Summary Prompt"* button (with word/token estimate) alongside Copy Markdown in the report, packaging active scores, notes, and verdict into a ready-to-paste prompt for any LLM (inspired by `bunlongheng/score-card`).
 - **Archive Questions (Soft Hide)**: Mark outdated questions as `archived` so they stay out of new interviews while keeping keys and historical references intact.
 - **Enhanced Backup Import**: Upgrade backup import beyond basic full restore to support dry-run diff preview, conflict resolution, and selective merge (e.g., import interviews without overwriting your current question bank).
 - **Public Community Question Bank Repo & One-Click Import**: Maintain a separate/public GitHub repo (or curated JSON packs folder) with open topic question sets anyone can browse, plus an easy **Import from Community Bank** button (and/or `?pack=<url>` link support) directly inside the app.
@@ -270,4 +269,5 @@ Accepts either a top-level array `[...]` or `{ "questions": [...] }`. Missing to
   - Each interview stores a copy of its template, so later edits don't change it (re-select to update)
   - Starting level guides suggestions only; it does not hide questions
 - [x] **Side-by-side candidate comparison** (`/#/compare`): 2–4 interviews, using the report’s scoring rules and correct threshold
+- [x] **AI summary prompt**: copy button on the report with word/token estimate; follows the interviewee-notes and expected-answer toggles, always includes the rubric
 - [ ] Browser check of the changes above (so far verified by production build, plus a scripted check of suggestion ranking)

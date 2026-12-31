@@ -26,7 +26,7 @@ import {
   type Topic,
 } from '../types';
 import { formatDuration } from '../utils/format';
-import { computeInterviewReport, generateReportMarkdown } from '../utils/report';
+import { computeInterviewReport, generateAiSummaryPrompt, generateReportMarkdown } from '../utils/report';
 
 export function ReportPage() {
   const { id } = useParams<{ id: string }>();
@@ -46,6 +46,7 @@ export function ReportPage() {
   const [includeRubric, setIncludeRubric] = useState(false);
   const [showMarkdownPreview, setShowMarkdownPreview] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [failedPrompt, setFailedPrompt] = useState('');
 
   const loadData = useCallback(async () => {
     if (!id) return;
@@ -101,6 +102,29 @@ export function ReportPage() {
     settings.rubric,
   ]);
 
+  const aiPrompt = useMemo(
+    () =>
+      report
+        ? generateAiSummaryPrompt(report, {
+            includeExpectedNotes,
+            includeIntervieweeNotes,
+            rubric: settings.rubric,
+          })
+        : '',
+    [report, includeExpectedNotes, includeIntervieweeNotes, settings.rubric],
+  );
+
+  async function handleCopyPrompt() {
+    try {
+      await navigator.clipboard.writeText(aiPrompt);
+      setFailedPrompt('');
+      showToast('AI summary prompt copied to clipboard.');
+    } catch {
+      setFailedPrompt(aiPrompt);
+      showToast('Clipboard copy failed. Copy the prompt from the box below.', 'error');
+    }
+  }
+
   async function handleCopyMarkdown() {
     try {
       await navigator.clipboard.writeText(markdown);
@@ -153,6 +177,16 @@ export function ReportPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
+      {failedPrompt && (
+        <textarea
+          readOnly
+          rows={10}
+          value={failedPrompt}
+          aria-label="AI summary prompt"
+          className="no-print w-full rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+        />
+      )}
+
       {/* Toolbar (hidden in print) */}
       <div className="no-print space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -194,6 +228,18 @@ export function ReportPage() {
                 <Copy className="h-3.5 w-3.5" />
               )}
               {copied ? 'Copied!' : 'Copy Markdown'}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleCopyPrompt()}
+              title="Includes candidate details and notes. Check before pasting into an external AI tool."
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              Copy AI Summary Prompt
+              <span className="font-normal opacity-70">
+                {aiPrompt.trim().split(/\s+/).length} words · ~{Math.ceil(aiPrompt.length / 4)} tokens
+              </span>
             </button>
             <button
               type="button"
