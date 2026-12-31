@@ -658,7 +658,7 @@ export function LiveInterviewPage() {
                     handleResponseNoteChange(question.id, e.target.value)
                   }
                   placeholder="Optional note on what the candidate actually said…"
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:focus:bg-slate-950"
                 />
               </div>
             )}
@@ -975,7 +975,7 @@ export function LiveInterviewPage() {
                   scheduleIntervieweeNotesSave(val, candidateQuestionsDraft);
                 }}
                 placeholder="Demeanor, communication clarity, how they handled feedback, strengths, concerns…"
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:focus:bg-slate-950"
               />
             </div>
 
@@ -992,7 +992,7 @@ export function LiveInterviewPage() {
                   scheduleIntervieweeNotesSave(candidateNotesDraft, val);
                 }}
                 placeholder="Questions about the team, architecture, growth, engineering culture…"
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:focus:bg-slate-950"
               />
             </div>
           </div>

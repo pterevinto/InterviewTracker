@@ -678,7 +678,7 @@ export function QuestionBankPage() {
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search text, notes, key…"
-                        className="w-48 rounded-lg border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs outline-none focus:border-indigo-500 focus:bg-white sm:w-56 dark:border-slate-700 dark:bg-slate-950"
+                        className="w-48 rounded-lg border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs outline-none focus:border-indigo-500 focus:bg-white sm:w-56 dark:border-slate-700 dark:bg-slate-950 dark:focus:bg-slate-950"
                       />
                     </div>
                     <select
