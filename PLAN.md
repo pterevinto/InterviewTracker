@@ -122,6 +122,13 @@ One record per asked/scored question in an interview (unasked questions have no 
   - `levelSnapshot`
   - `parentIdSnapshot`
 
+### `templates`
+- `id` (UUID, PK)
+- `name` (string)
+- `topics` (`{ topicId, level | null }[]`)
+
+Interviews may hold a copy in `template`.
+
 ### `settings`
 - `id` (`'app'`, singleton PK)
 - `correctThreshold` (`1 | 2 | 3 | 4 | 5`, default `3`)
@@ -202,7 +209,6 @@ Accepts either a top-level array `[...]` or `{ "questions": [...] }`. Missing to
 ## 6. Future Roadmap
 
 ### Planned Future Features
-- **Role / Interview Templates**: Save presets (e.g., *Junior Frontend*, *Senior Backend*) selecting relevant topics and optional target levels so new interviews stay focused.
 - **Side-by-Side Candidate Comparison**: Select 2–4 interviews and compare per-topic `% correct`, average score, and verdict in a compact matrix.
 - **AI Recruiter-Summary Prompt Generator**: Add a *"Copy AI Summary Prompt"* button (with word/token estimate) alongside Copy Markdown in the report, packaging active scores, notes, and verdict into a ready-to-paste prompt for any LLM (inspired by `bunlongheng/score-card`).
 - **Archive Questions (Soft Hide)**: Mark outdated questions as `archived` so they stay out of new interviews while keeping keys and historical references intact.
@@ -260,4 +266,8 @@ Accepts either a top-level array `[...]` or `{ "questions": [...] }`. Missing to
   - Not built: sub-skill tags and estimated question duration
 - [x] **Side column layout** on wide screens: interview header and suggestions scroll separately from the question list
 - [x] **Show: All / Answered / Unanswered** filter, replacing the “Show unasked” checkbox
+- [x] **Role / interview templates**: topics with optional starting level, managed in Settings
+  - New `templates` table (Dexie schema version 2), included in backup, restore and clear all
+  - Each interview stores a copy of its template, so later edits don't change it (re-select to update)
+  - Starting level guides suggestions only; it does not hide questions
 - [ ] Browser check of the changes above (so far verified by production build, plus a scripted check of suggestion ranking)

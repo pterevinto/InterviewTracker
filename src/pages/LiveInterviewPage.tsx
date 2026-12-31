@@ -269,26 +269,45 @@ export function LiveInterviewPage() {
     [visibleTopicTree],
   );
 
+  // Topics in this interview's template; all topics if there is none or they were deleted
+  const [showAllTopics, setShowAllTopics] = useState(false);
+  const templateTopics = topics.filter((t) =>
+    interview?.template?.topics.some((x) => x.topicId === t.id),
+  );
+  const shownTopics = showAllTopics || templateTopics.length === 0 ? topics : templateTopics;
+  const shownTopicIds = shownTopics.map((t) => t.id).join();
+  const startLevel =
+    interview?.template?.topics.find((x) => x.topicId === selectedTopicId)?.level ?? null;
+
+  useEffect(() => {
+    const ids = shownTopicIds.split(',');
+    setSelectedTopicId((prev) => (ids.includes(prev) ? prev : ids[0]));
+  }, [shownTopicIds]);
+
   const suggestionResult = useMemo(
     () =>
       suggestNextQuestions(
         questions.filter((q) => q.topicId === selectedTopicId),
         evaluated.responseByQuestionId,
+        3,
+        startLevel,
       ),
-    [questions, selectedTopicId, evaluated.responseByQuestionId],
+    [questions, selectedTopicId, evaluated.responseByQuestionId, startLevel],
   );
 
-  const nextUntestedTopic = topics.find(
+  const nextUntestedTopic = shownTopics.find(
     (t) =>
       t.id !== selectedTopicId &&
       !topicStats.has(t.id) &&
       questions.some((q) => q.topicId === t.id),
   );
 
-  // Reveal a suggested question, clearing any filter that would hide it
+  // Reveal a suggested question, changing only the filters that would hide it
   function handlePickSuggestion(questionId: string) {
-    setLevelFilter('All');
-    setShow('All');
+    const level = questions.find((q) => q.id === questionId)?.level;
+    setLevelFilter((prev) => (prev === 'All' || prev === level ? prev : 'All'));
+    // Suggestions are always unanswered, so only "Answered" hides them
+    setShow((prev) => (prev === 'Answered' ? 'Unanswered' : prev));
     setFocusedQuestionId(questionId);
     window.requestAnimationFrame(() => {
       cardRefs.current
@@ -1057,9 +1076,19 @@ export function LiveInterviewPage() {
       ) : (
         <>
           {/* Topic switcher & filters */}
+          {templateTopics.length > 0 && (
+            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+              <input
+                type="checkbox"
+                checked={showAllTopics}
+                onChange={(e) => setShowAllTopics(e.target.checked)}
+              />
+              Show topics outside the {interview?.template?.name} template
+            </label>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-1.5">
-              {topics.map((topic) => {
+              {shownTopics.map((topic) => {
                 const active = topic.id === selectedTopicId;
                 const st = topicStats.get(topic.id) ?? { asked: 0, correct: 0 };
                 return (

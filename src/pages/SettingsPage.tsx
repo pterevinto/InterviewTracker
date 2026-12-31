@@ -12,6 +12,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { TemplatesSection } from '../components/TemplatesSection';
 import { useSettings } from '../context/SettingsContext';
 import { useToast } from '../context/ToastContext';
 import { loadSampleData } from '../data/sampleData';
@@ -42,6 +43,7 @@ export function SettingsPage() {
     triggerBackup,
   } = useSettings();
   const { showToast } = useToast();
+  const [dataVersion, setDataVersion] = useState(0);
 
   const [rubricDraft, setRubricDraft] = useState<RubricMap>(settings.rubric);
   const [rubricDirty, setRubricDirty] = useState(false);
@@ -139,6 +141,7 @@ export function SettingsPage() {
     try {
       await restoreFullBackup(pendingRestore);
       await refreshSettings();
+      setDataVersion((v) => v + 1);
       setPendingRestore(null);
       showToast('Backup restored successfully.');
     } catch (err) {
@@ -156,6 +159,7 @@ export function SettingsPage() {
     try {
       const res = await loadSampleData();
       await refreshSettings();
+      setDataVersion((v) => v + 1);
       if (res.added === 0 && res.updated === 0) {
         showToast('Sample questions are already up to date.', 'info');
       } else {
@@ -178,6 +182,7 @@ export function SettingsPage() {
     try {
       await clearAllData();
       await refreshSettings();
+      setDataVersion((v) => v + 1);
       setConfirmClear(false);
       showToast('All local data cleared.', 'info');
     } catch (err) {
@@ -323,6 +328,8 @@ export function SettingsPage() {
       </section>
 
       {/* Backup & Restore */}
+      <TemplatesSection key={dataVersion} />
+
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>

@@ -35,6 +35,7 @@ Use **Settings → Backup & Restore** (or the backup badge in the header) to dow
   - Toggles for interviewee notes, expected-answer notes, and rubric legend
   - **Preview / Copy Markdown** and **Print / Save PDF** (`@media print` always renders light mode)
 - **Settings & Backup (`/#/settings`)**
+  - **Role templates** (e.g. *Junior Frontend*): pick topics and an optional starting level per topic, then choose the template when creating an interview. The live interview shows those topics (others can be revealed), and suggestions start at the chosen level. Templates are included in backups
   - Light / Dark / System theme toggle
   - Configurable correct-answer threshold & editable 1–5 scoring rubric
   - Last-backup reminder badge & full JSON backup/restore
@@ -125,4 +126,4 @@ This project is pre-configured for GitHub Pages (`HashRouter`, Vite `base: './'`
 - **React Router** (`HashRouter`)
 - **Lucide Icons**
 
-See [PLAN.md](PLAN.md) for the full architecture, progress tracker, and Future Roadmap (AI summary prompt generator, role templates, candidate comparison, public community question packs, etc.).
+See [PLAN.md](PLAN.md) for the full architecture, progress tracker, and Future Roadmap (AI summary prompt generator, candidate comparison, public community question packs, etc.).

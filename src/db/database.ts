@@ -8,6 +8,7 @@ import {
   type Interview,
   type InterviewResponse,
   type Question,
+  type RoleTemplate,
   type Topic,
 } from '../types';
 
@@ -17,6 +18,7 @@ export class InterviewTrackerDB extends Dexie {
   interviews!: EntityTable<Interview, 'id'>;
   responses!: EntityTable<InterviewResponse, 'id'>;
   settings!: EntityTable<AppSettings, 'id'>;
+  templates!: EntityTable<RoleTemplate, 'id'>;
 
   constructor() {
     super('InterviewTrackerDB');
@@ -27,6 +29,7 @@ export class InterviewTrackerDB extends Dexie {
       responses: 'id, &[interviewId+questionId], interviewId, questionId, answeredAt',
       settings: 'id',
     });
+    this.version(2).stores({ templates: 'id, name' });
   }
 }
 
@@ -117,6 +120,7 @@ export async function buildBackupPayload(): Promise<BackupPayload> {
       interviews,
       responses,
       settings: updatedSettings ?? settings,
+      templates: await db.templates.toArray(),
     },
   };
 }
@@ -170,18 +174,22 @@ export async function restoreFullBackup(payload: BackupPayload): Promise<void> {
   const { topics, questions, interviews, responses, settings } = payload.data;
   await db.transaction(
     'rw',
-    [db.topics, db.questions, db.interviews, db.responses, db.settings],
+    [db.topics, db.questions, db.interviews, db.responses, db.settings, db.templates],
     async () => {
       await Promise.all([
         db.topics.clear(),
         db.questions.clear(),
         db.interviews.clear(),
         db.responses.clear(),
+        db.templates.clear(),
       ]);
       if (topics.length) await db.topics.bulkPut(topics);
       if (questions.length) await db.questions.bulkPut(questions);
       if (interviews.length) await db.interviews.bulkPut(interviews);
       if (responses.length) await db.responses.bulkPut(responses);
+      if (payload.data.templates?.length) {
+        await db.templates.bulkPut(payload.data.templates);
+      }
 
       const mergedSettings: AppSettings = {
         ...DEFAULT_SETTINGS,
@@ -201,13 +209,14 @@ export async function clearAllData(): Promise<void> {
   const current = await getOrInitSettings();
   await db.transaction(
     'rw',
-    [db.topics, db.questions, db.interviews, db.responses, db.settings],
+    [db.topics, db.questions, db.interviews, db.responses, db.settings, db.templates],
     async () => {
       await Promise.all([
         db.topics.clear(),
         db.questions.clear(),
         db.interviews.clear(),
         db.responses.clear(),
+        db.templates.clear(),
       ]);
       await db.settings.put({
         ...DEFAULT_SETTINGS,

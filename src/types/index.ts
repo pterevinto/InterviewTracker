@@ -67,7 +67,15 @@ export interface Question {
   updatedAt: string;
 }
 
+export interface RoleTemplate {
+  id: string;
+  name: string;
+  topics: { topicId: string; level: QuestionLevel | null }[];
+}
+
 export interface Interview {
+  /** Copy taken at selection time, so later template edits don't change past interviews */
+  template?: RoleTemplate | null;
   id: string;
   candidateName: string;
   role: string;
@@ -126,5 +134,6 @@ export interface BackupPayload {
     interviews: Interview[];
     responses: InterviewResponse[];
     settings: AppSettings;
+    templates?: RoleTemplate[];
   };
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { createId, db } from '../db/database';
-import type { Interview } from '../types';
+import type { Interview, RoleTemplate } from '../types';
 import { todayIsoDate } from '../utils/format';
 
 interface InterviewFormModalProps {
@@ -21,6 +21,8 @@ export function InterviewFormModal({
 }: InterviewFormModalProps) {
   const [candidateName, setCandidateName] = useState('');
   const [role, setRole] = useState('');
+  const [templates, setTemplates] = useState<RoleTemplate[]>([]);
+  const [template, setTemplate] = useState<RoleTemplate | null>(null);
   const [interviewer, setInterviewer] = useState('');
   const [date, setDate] = useState(todayIsoDate());
   const [targetDuration, setTargetDuration] = useState<string>('');
@@ -30,6 +32,8 @@ export function InterviewFormModal({
   useEffect(() => {
     if (!open) return;
     setError(null);
+    void db.templates.orderBy('name').toArray().then(setTemplates);
+    setTemplate(editingInterview?.template ?? null);
     if (editingInterview) {
       setCandidateName(editingInterview.candidateName);
       setRole(editingInterview.role);
@@ -77,6 +81,7 @@ export function InterviewFormModal({
       if (editingInterview) {
         const updated: Interview = {
           ...editingInterview,
+          template,
           candidateName: trimmedName,
           role: role.trim(),
           interviewer: interviewer.trim(),
@@ -89,6 +94,7 @@ export function InterviewFormModal({
       } else {
         const created: Interview = {
           id: createId(),
+          template,
           candidateName: trimmedName,
           role: role.trim(),
           interviewer: interviewer.trim(),
@@ -136,6 +142,31 @@ export function InterviewFormModal({
         </div>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4 p-5">
+          {(templates.length > 0 || template) && (
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+              Role template
+              <select
+                value={template?.id ?? ''}
+                onChange={(e) => {
+                  const next = templates.find((t) => t.id === e.target.value) ?? null;
+                  // Fill the role unless the interviewer typed their own
+                  if (!role.trim() || role === template?.name) setRole(next?.name ?? '');
+                  setTemplate(next ?? (e.target.value ? template : null));
+                }}
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950"
+              >
+                <option value="">None (all topics)</option>
+                {template && !templates.some((t) => t.id === template.id) && (
+                  <option value={template.id}>{template.name} (deleted)</option>
+                )}
+                {templates.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
               Candidate Name *

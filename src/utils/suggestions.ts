@@ -3,6 +3,7 @@ import {
   SUB_QUESTION_UNLOCK_SCORE,
   type InterviewResponse,
   type Question,
+  type QuestionLevel,
 } from '../types';
 import {
   buildQuestionTree,
@@ -30,6 +31,7 @@ export function suggestNextQuestions(
   topicQuestions: readonly Question[],
   responseByQuestionId: ReadonlyMap<string, InterviewResponse>,
   limit = 3,
+  startLevel: QuestionLevel | null = null,
 ): SuggestionResult {
   const parentLookup = new Map(topicQuestions.map((q) => [q.id, q.parentId]));
   const ordered = flattenQuestionTree(buildQuestionTree(topicQuestions)).map(
@@ -59,7 +61,7 @@ export function suggestNextQuestions(
   const ability = weights > 0 ? total / weights : null;
 
   const latest = asked[asked.length - 1];
-  let target = 0;
+  let target = startLevel ? QUESTION_LEVELS.indexOf(startLevel) : 0;
   if (latest && ability !== null) {
     const current = levelOf(latest.question);
     if (ability < 2.5) target = current - 1;
