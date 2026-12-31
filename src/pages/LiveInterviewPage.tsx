@@ -21,6 +21,7 @@ import {
 import { Link, useParams } from 'react-router-dom';
 import { LevelBadge } from '../components/Badges';
 import { InterviewFormModal } from '../components/InterviewFormModal';
+import { SuggestionsPanel } from '../components/SuggestionsPanel';
 import { useSettings } from '../context/SettingsContext';
 import { useToast } from '../context/ToastContext';
 import { createId, db } from '../db/database';
@@ -45,6 +46,7 @@ import {
   getVisibleTopicNodes,
   type QuestionTreeNode,
 } from '../utils/questionTree';
+import { suggestNextQuestions } from '../utils/suggestions';
 
 export function LiveInterviewPage() {
   const { id } = useParams<{ id: string }>();
@@ -266,6 +268,34 @@ export function LiveInterviewPage() {
     () => flattenQuestionTree(visibleTopicTree),
     [visibleTopicTree],
   );
+
+  const suggestionResult = useMemo(
+    () =>
+      suggestNextQuestions(
+        questions.filter((q) => q.topicId === selectedTopicId),
+        evaluated.responseByQuestionId,
+      ),
+    [questions, selectedTopicId, evaluated.responseByQuestionId],
+  );
+
+  const nextUntestedTopic = topics.find(
+    (t) =>
+      t.id !== selectedTopicId &&
+      !topicStats.has(t.id) &&
+      questions.some((q) => q.topicId === t.id),
+  );
+
+  // Reveal a suggested question, clearing any filter that would hide it
+  function handlePickSuggestion(questionId: string) {
+    setLevelFilter('All');
+    setShowUnasked(true);
+    setFocusedQuestionId(questionId);
+    window.requestAnimationFrame(() => {
+      cardRefs.current
+        .get(questionId)
+        ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+  }
 
   // Keep focused question inside current visible list
   useEffect(() => {
@@ -1075,6 +1105,13 @@ export function LiveInterviewPage() {
               </label>
             </div>
           </div>
+
+          <SuggestionsPanel
+            result={suggestionResult}
+            nextTopic={nextUntestedTopic}
+            onPick={handlePickSuggestion}
+            onSwitchTopic={setSelectedTopicId}
+          />
 
           {/* Question tree */}
           {visibleTopicTree.length === 0 ? (
