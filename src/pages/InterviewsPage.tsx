@@ -41,6 +41,7 @@ export function InterviewsPage() {
   const [responses, setResponses] = useState<InterviewResponse[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [compareIds, setCompareIds] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | InterviewStatus>('all');
   const [verdictFilter, setVerdictFilter] = useState<'all' | InterviewVerdict>('all');
@@ -100,6 +101,7 @@ export function InterviewsPage() {
       await db.responses.where('interviewId').equals(interview.id).delete();
       await db.interviews.delete(interview.id);
     });
+    setCompareIds((prev) => prev.filter((x) => x !== interview.id));
     setConfirmDeleteId(null);
     showToast(`Deleted interview for ${interview.candidateName}.`, 'info');
     await loadData();
@@ -158,6 +160,28 @@ export function InterviewsPage() {
           New Interview
         </button>
       </div>
+
+      {interviews.length > 1 && (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          {compareIds.length >= 2 ? (
+            <Link
+              to={`/compare?ids=${compareIds.join(',')}`}
+              className="rounded-lg bg-indigo-600 px-3 py-1.5 font-medium text-white hover:bg-indigo-700"
+            >
+              Compare {compareIds.length} candidates
+            </Link>
+          ) : (
+            <span className="text-slate-500 dark:text-slate-400">
+              Tick 2–4 interviews to compare them.
+            </span>
+          )}
+          {compareIds.length > 0 && (
+            <button type="button" onClick={() => setCompareIds([])} className="text-indigo-600 dark:text-indigo-400">
+              Clear selection
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Filters */}
       {interviews.length > 0 && (
@@ -270,6 +294,21 @@ export function InterviewsPage() {
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
+                      {interviews.length > 1 && (
+                        <input
+                          type="checkbox"
+                          aria-label={`Compare ${interview.candidateName}`}
+                          checked={compareIds.includes(interview.id)}
+                          disabled={compareIds.length >= 4 && !compareIds.includes(interview.id)}
+                          onChange={(e) =>
+                            setCompareIds((prev) =>
+                              e.target.checked
+                                ? [...prev, interview.id]
+                                : prev.filter((x) => x !== interview.id),
+                            )
+                          }
+                        />
+                      )}
                       <Link
                         to={`/interviews/${interview.id}`}
                         className="text-base font-semibold tracking-tight hover:text-indigo-600 dark:hover:text-indigo-400"

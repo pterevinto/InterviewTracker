@@ -29,6 +29,8 @@ Use **Settings → Backup & Restore** (or the backup badge in the header) to dow
   - **Verdict selector** (`Pending`, `Strong Hire`, `Hire`, `Leaning No`, `No Hire`)
   - **1–5 rubric legend popover** (customizable in Settings)
   - Snapshot fields saved on responses so later question edits/deletions don't alter past reports
+- **Candidate Comparison (`/#/compare`)**
+  - Tick 2–4 interviews on the Interviews page to see verdict, overall and per-topic % correct and average score side by side
 - **Interviewee Report (`/#/interviews/:id/report`)**
   - Per-topic summary of active **correct / asked** (`%`), average score, level breakdown, and 1–5 score distribution
   - Uses the configurable **correct threshold** from Settings (default `≥ 3`)
@@ -126,4 +128,4 @@ This project is pre-configured for GitHub Pages (`HashRouter`, Vite `base: './'`
 - **React Router** (`HashRouter`)
 - **Lucide Icons**
 
-See [PLAN.md](PLAN.md) for the full architecture, progress tracker, and Future Roadmap (AI summary prompt generator, candidate comparison, public community question packs, etc.).
+See [PLAN.md](PLAN.md) for the full architecture, progress tracker, and Future Roadmap (AI summary prompt generator, public community question packs, etc.).
