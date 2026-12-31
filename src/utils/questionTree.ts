@@ -265,3 +265,25 @@ export function getVisibleTopicNodes(
 
   return filterUnlocked(fullTree);
 }
+
+/**
+ * Hides archived questions and everything under them, but keeps any already
+ * answered in this interview (and their parents) so history stays visible.
+ */
+export function withoutArchived(
+  questions: readonly Question[],
+  responseByQuestionId: ReadonlyMap<string, InterviewResponse>,
+): Question[] {
+  const byId = new Map(questions.map((q) => [q.id, q]));
+  const parentLookup = new Map(questions.map((q) => [q.id, q.parentId]));
+  const keep = new Set<string>();
+  for (const id of responseByQuestionId.keys()) {
+    keep.add(id);
+    for (const ancestor of getAncestorIds(parentLookup, id)) keep.add(ancestor);
+  }
+  return questions.filter(
+    (q) =>
+      keep.has(q.id) ||
+      ![q.id, ...getAncestorIds(parentLookup, q.id)].some((id) => byId.get(id)?.archived),
+  );
+}

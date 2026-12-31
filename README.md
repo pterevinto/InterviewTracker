@@ -14,6 +14,7 @@ Use **Settings → Backup & Restore** (or the backup badge in the header) to dow
 
 - **Question Bank (`/#/questions`)**
   - Topics CRUD with descriptions and reordering
+  - **Archive** outdated questions: they and their sub-questions are hidden from interviews (already answered ones stay), with keys and past reports intact
   - Questions CRUD with `Basic` / `Intermediate` / `Advanced` levels and **expected-answer notes**
   - **Unlimited nested conditional sub-questions** unlocked when a parent is scored **≥ 3**
   - **Bulk JSON Import / Export** (file upload or pasted textarea, upsert by `key` or replace topic/all, dry-run diff preview, cycle & parent validation) — supports both questions and topics metadata
@@ -42,7 +43,17 @@ Use **Settings → Backup & Restore** (or the backup badge in the header) to dow
   - Light / Dark / System theme toggle
   - Configurable correct-answer threshold & editable 1–5 scoring rubric
   - Last-backup reminder badge & full JSON backup/restore
+  - **Merge from backup**: preview new/conflicting/unchanged counts, choose question bank and/or interviews, and keep yours or use the backup on conflicts. Merging never deletes
   - Generic **Load Sample Data** button (3 topics, 13 questions with 2–3 level nested sub-questions)
+
+## Testing
+
+Unit and page tests use Vitest, jsdom and an in-memory IndexedDB (`src/test/`).
+
+- `npm test`: run once
+- `npm run test:watch`: rerun on changes
+- `npm run coverage`: coverage report
+- `npm run build`: runs the tests, then typechecks and builds, so a failing test stops the GitHub Pages deploy
 
 ## Keyboard Shortcuts (Live Interview)
 

@@ -44,6 +44,7 @@ import {
   flattenQuestionTree,
   getDescendantIds,
   getVisibleTopicNodes,
+  withoutArchived,
   type QuestionTreeNode,
 } from '../utils/questionTree';
 import { suggestNextQuestions } from '../utils/suggestions';
@@ -201,6 +202,11 @@ export function LiveInterviewPage() {
     [questions, responses],
   );
 
+  const askableQuestions = useMemo(
+    () => withoutArchived(questions, evaluated.responseByQuestionId),
+    [questions, evaluated.responseByQuestionId],
+  );
+
   const topicById = useMemo(() => {
     const map = new Map<string, Topic>();
     for (const t of topics) map.set(t.id, t);
@@ -230,7 +236,7 @@ export function LiveInterviewPage() {
 
   const visibleTopicTree = useMemo(() => {
     if (!selectedTopicId) return [];
-    const topicQuestions = questions.filter((q) => q.topicId === selectedTopicId);
+    const topicQuestions = askableQuestions.filter((q) => q.topicId === selectedTopicId);
     const unlockedTree = getVisibleTopicNodes(
       topicQuestions,
       evaluated.responseByQuestionId,
@@ -257,7 +263,7 @@ export function LiveInterviewPage() {
 
     return applyFilters(unlockedTree);
   }, [
-    questions,
+    askableQuestions,
     selectedTopicId,
     evaluated.responseByQuestionId,
     levelFilter,
@@ -287,19 +293,19 @@ export function LiveInterviewPage() {
   const suggestionResult = useMemo(
     () =>
       suggestNextQuestions(
-        questions.filter((q) => q.topicId === selectedTopicId),
+        askableQuestions.filter((q) => q.topicId === selectedTopicId),
         evaluated.responseByQuestionId,
         3,
         startLevel,
       ),
-    [questions, selectedTopicId, evaluated.responseByQuestionId, startLevel],
+    [askableQuestions, selectedTopicId, evaluated.responseByQuestionId, startLevel],
   );
 
   const nextUntestedTopic = shownTopics.find(
     (t) =>
       t.id !== selectedTopicId &&
       !topicStats.has(t.id) &&
-      questions.some((q) => q.topicId === t.id),
+      askableQuestions.some((q) => q.topicId === t.id),
   );
 
   // Reveal a suggested question, changing only the filters that would hide it
@@ -548,7 +554,7 @@ export function LiveInterviewPage() {
       const isRespNoteOpen = expandedResponseNotes.has(question.id);
       const hiddenDescendants =
         evaluated.hiddenDescendantsByParentId.get(question.id) ?? 0;
-      const totalSubCount = getDescendantIds(questions, question.id).size;
+      const totalSubCount = getDescendantIds(askableQuestions, question.id).size;
       const unlocked =
         response !== undefined && response.score >= SUB_QUESTION_UNLOCK_SCORE;
 

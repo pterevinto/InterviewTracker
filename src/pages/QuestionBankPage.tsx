@@ -288,6 +288,11 @@ export function QuestionBankPage() {
                     </span>
                   )}
                   <LevelBadge level={question.level} />
+                  {question.archived && (
+                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                      Archived
+                    </span>
+                  )}
                   <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     {question.key}
                   </span>

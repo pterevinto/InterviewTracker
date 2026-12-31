@@ -46,6 +46,10 @@ export function QuestionModal({
   const [notes, setNotes] = useState('');
   const [keyInput, setKeyInput] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [archived, setArchived] = useState(false);
+  useEffect(() => {
+    if (open) setArchived(editingQuestion?.archived ?? false);
+  }, [open, editingQuestion]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -139,6 +143,7 @@ export function QuestionModal({
       if (editingQuestion) {
         await db.questions.put({
           ...editingQuestion,
+          archived,
           key: finalKey,
           topicId,
           parentId: resolvedParentId,
@@ -157,6 +162,7 @@ export function QuestionModal({
 
         const newQuestion: Question = {
           id: createId(),
+          archived,
           key: finalKey,
           topicId,
           parentId: resolvedParentId,
@@ -305,6 +311,11 @@ export function QuestionModal({
               className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
+
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} />
+            Archived (hide this question and its sub-questions from interviews)
+          </label>
 
           {error && (
             <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200">

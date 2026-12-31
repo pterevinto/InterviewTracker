@@ -55,6 +55,8 @@ export interface Topic {
 }
 
 export interface Question {
+  /** Hidden from interviews unless already answered there */
+  archived?: boolean;
   id: string;
   key: string;
   topicId: string;

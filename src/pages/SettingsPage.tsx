@@ -12,6 +12,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { MergePanel } from '../components/MergePanel';
 import { TemplatesSection } from '../components/TemplatesSection';
 import { useSettings } from '../context/SettingsContext';
 import { useToast } from '../context/ToastContext';
@@ -397,6 +398,17 @@ export function SettingsPage() {
           <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200">
             {restoreError}
           </div>
+        )}
+
+        {pendingRestore && (
+          <MergePanel
+            payload={pendingRestore}
+            onDone={async () => {
+              await refreshSettings();
+              setDataVersion((v) => v + 1);
+              setPendingRestore(null);
+            }}
+          />
         )}
 
         {pendingRestore && (
